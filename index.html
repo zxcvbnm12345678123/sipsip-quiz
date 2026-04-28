@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sip Sip Personality Quiz, Find Your Sip</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --stomp: #E97A5C;
+    --sassy: #E8A4C9;
+    --roar: #E8B84A;
+    --ink: #1a1a1a;
+  }
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: url('sip4.jpg') center center / cover no-repeat fixed, #f5f0e6;
+    min-height: 100vh;
+    color: var(--ink);
+    overflow-x: hidden;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(245, 240, 230, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 28px;
+    padding: 40px 32px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.18);
+    animation: fadeIn 0.5s ease-out;
+    backdrop-filter: blur(10px);
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .logo { text-align: center; margin-bottom: 6px; }
+  .logo h1 {
+    font-size: 72px;
+    font-weight: 900;
+    font-style: italic;
+    background: linear-gradient(135deg, var(--stomp), var(--sassy), var(--roar));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -3px;
+  }
+  .tagline {
+    text-align: center;
+    color: #888;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    font-weight: 600;
+  }
+  .intro-text {
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #444;
+    margin-bottom: 28px;
+  }
+  .intro-cans {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 28px;
+    flex-wrap: nowrap;
+  }
+  .intro-cans img {
+    width: 90px;
+    height: auto;
+    object-fit: contain;
+    transition: transform 0.3s;
+  }
+  .intro-cans img:hover { transform: translateY(-6px) scale(1.05); }
+  .start-btn, .next-btn, .restart-btn {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 16px 44px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 50px;
+    cursor: pointer;
+    display: block;
+    margin: 0 auto;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+  }
+  .start-btn:hover, .next-btn:hover, .restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+  }
+  .progress {
+    height: 6px;
+    background: #f0e9da;
+    border-radius: 3px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--stomp), var(--sassy), var(--roar));
+    transition: width 0.4s ease;
+    border-radius: 3px;
+  }
+  .question-num {
+    color: #999;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .question {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 24px;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: #faf7f1;
+    border: 2px solid transparent;
+    padding: 16px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 15.5px;
+    text-align: left;
+    transition: all 0.2s;
+    font-family: inherit;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .option:hover {
+    background: #fff;
+    border-color: var(--ink);
+    transform: translateX(4px);
+  }
+  .option.selected { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .nav { display: flex; justify-content: space-between; margin-top: 28px; align-items: center; }
+  .back-btn {
+    background: none; border: none; color: #999; cursor: pointer;
+    font-size: 14px; font-family: inherit; padding: 8px 12px;
+  }
+  .back-btn:hover { color: var(--ink); }
+  .back-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .next-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Result */
+  .result { text-align: center; padding: 10px 0; }
+  .result-label {
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: #999; margin-bottom: 8px; font-weight: 700;
+  }
+  .result-name {
+    font-size: 60px; font-weight: 900; font-style: italic;
+    margin-bottom: 6px; line-height: 1; letter-spacing: -2px;
+  }
+  .result-thai { font-size: 24px; margin-bottom: 24px; opacity: 0.85; font-weight: 600; }
+  .can-photo-wrap {
+    display: flex; justify-content: center; margin: 0 auto 28px;
+    animation: floatCan 3.5s ease-in-out infinite;
+  }
+  .can-photo-wrap img {
+    width: 220px;
+    height: auto;
+    filter: drop-shadow(0 30px 40px rgba(0,0,0,0.35));
+  }
+  @keyframes floatCan {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .result-tag {
+    display: inline-block;
+    padding: 11px 26px;
+    border-radius: 30px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 22px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .result-desc {
+    font-size: 16px; line-height: 1.7; color: #333;
+    margin-bottom: 28px; text-align: left;
+    padding: 22px; background: #faf7f1; border-radius: 16px;
+    border-left: 5px solid;
+  }
+  .traits {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; margin-bottom: 28px;
+  }
+  .trait {
+    background: #f0e9da; padding: 7px 16px;
+    border-radius: 20px; font-size: 13px; color: #555; font-weight: 600;
+  }
+  .theme-stomp .result-tag { background: var(--stomp); }
+  .theme-stomp .result-name { color: var(--stomp); }
+  .theme-stomp .result-desc { border-color: var(--stomp); }
+  .theme-sassy .result-tag { background: var(--sassy); }
+  .theme-sassy .result-name { color: var(--sassy); }
+  .theme-sassy .result-desc { border-color: var(--sassy); }
+  .theme-roar .result-tag { background: var(--roar); }
+  .theme-roar .result-name { color: var(--roar); }
+  .theme-roar .result-desc { border-color: var(--roar); }
+
+  .share-row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+  .share-row button {
+    background: transparent; border: 2px solid var(--ink);
+    color: var(--ink); padding: 10px 22px; border-radius: 50px;
+    font-size: 12.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1.2px; cursor: pointer; font-family: inherit;
+  }
+  .share-row button:hover { background: var(--ink); color: #fff; }
+
+  @media (max-width: 600px) {
+    .logo h1 { font-size: 54px; }
+    .question { font-size: 22px; }
+    .card { padding: 28px 20px; }
+    .result-name { font-size: 44px; }
+    .can-photo-wrap img { width: 170px; }
+    .intro-cans img { width: 70px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card" id="app"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Pick your main character vibe rn",
+    options: [
+      { text: "Hot girl walk, gym fit, protein shake in hand", drink: "stomp" },
+      { text: "Coquette soft girl era, bows and pink everything", drink: "sassy" },
+      { text: "Forest fairy, slow mornings, herbal tea ritual", drink: "roar" },
+      { text: "Chaos demure, depends on the day fr", drink: "any" }
+    ]
+  },
+  {
+    q: "Your group chat would call you the...",
+    options: [
+      { text: "Hype bestie always sending workout reels", drink: "stomp" },
+      { text: "Mom friend with snacks, tampons, and advice", drink: "sassy" },
+      { text: "Wise oracle who calms everyone down", drink: "roar" },
+      { text: "Wildcard who keeps the chat unhinged", drink: "any" }
+    ]
+  },
+  {
+    q: "Be honest. What's actually on your Spotify Wrapped?",
+    options: [
+      { text: "Hype rap, EDM, anything with a BPM over 140", drink: "stomp" },
+      { text: "Sabrina, Olivia, Taylor, the pop girlies forever", drink: "sassy" },
+      { text: "Lo-fi, R&B, sad acoustic at 2am", drink: "roar" },
+      { text: "All of the above plus phonk somehow", drink: "any" }
+    ]
+  },
+  {
+    q: "It's Sunday morning. The dream scenario is...",
+    options: [
+      { text: "Spin class then açaí bowl, fully booked schedule", drink: "stomp" },
+      { text: "Pilates, journaling, brunch with the girls", drink: "sassy" },
+      { text: "Nature walk, meditation, oat milk latte in silence", drink: "roar" },
+      { text: "Sleep until 1pm, vibes only", drink: "any" }
+    ]
+  },
+  {
+    q: "Your icks list includes...",
+    options: [
+      { text: "People who never move their body", drink: "stomp" },
+      { text: "Anyone who dismisses cycle struggles", drink: "sassy" },
+      { text: "Loud aggressive energy with zero balance", drink: "roar" },
+      { text: "Honestly I'm too chill to have icks", drink: "any" }
+    ]
+  },
+  {
+    q: "How does your body actually feel today?",
+    options: [
+      { text: "Sore, stiff, screaming for a stretch", drink: "stomp" },
+      { text: "Crampy, bloated, hormones doing the most", drink: "sassy" },
+      { text: "Foggy, dizzy, like my battery is at 12%", drink: "roar" },
+      { text: "Genuinely fine, just here for the quiz", drink: "any" }
+    ]
+  },
+  {
+    q: "Your love language to yourself is...",
+    options: [
+      { text: "A workout that makes me feel like a superhero", drink: "stomp" },
+      { text: "A pretty self care ritual with candles", drink: "sassy" },
+      { text: "Slow tea, no phone, breathing on purpose", drink: "roar" },
+      { text: "Whatever I'm craving in the moment", drink: "any" }
+    ]
+  },
+  {
+    q: "Pick the energy you want more of in your life",
+    options: [
+      { text: "Bold, fiery, unstoppable horsepower", drink: "stomp" },
+      { text: "Soft, intuitive, in tune with my body", drink: "sassy" },
+      { text: "Calm tiger, grounded but ready to roar", drink: "roar" },
+      { text: "All three honestly, why choose", drink: "any" }
+    ]
+  },
+  {
+    q: "Your friends would say your red flag is...",
+    options: [
+      { text: "I literally cannot sit still", drink: "stomp" },
+      { text: "I overshare and feel everything too deeply", drink: "sassy" },
+      { text: "I'm too zen to react to anything", drink: "roar" },
+      { text: "I switch personalities every full moon", drink: "any" }
+    ]
+  },
+  {
+    q: "If your aura had a flavor, it would be...",
+    options: [
+      { text: "Citrus, ginger, a spicy little kick", drink: "stomp" },
+      { text: "Hibiscus, peach, soft and floral", drink: "sassy" },
+      { text: "Honey, herbs, warm and grounding", drink: "roar" },
+      { text: "Surprise me, I contain multitudes", drink: "any" }
+    ]
+  }
+];
+
+const drinks = {
+  stomp: {
+    name: "Stomp & Sip",
+    thai: "ม้ากระทืบโรง",
+    tag: "Relieve body aches & soreness",
+    theme: "stomp",
+    img: "Sip1.png",
+    desc: "You move through life at full gallop. Whether you're chasing fitness goals, juggling a packed schedule, or just refusing to slow down, your body asks for recovery. Stomp & Sip is the herbal kick that powers your hustle, easing soreness and waking up tired muscles so you can keep stomping forward.",
+    traits: ["Energetic", "Driven", "Bold", "Resilient", "Unstoppable"]
+  },
+  sassy: {
+    name: "Sassy Sip",
+    thai: "สาวสะดุ้ง",
+    tag: "Women's Cycle Comfort",
+    theme: "sassy",
+    img: "Sip2.png",
+    desc: "You honor every season your body moves through. Soft when you need to be, fierce when it counts. Sassy Sip is your monthly companion, blending floral and herbal goodness to bring comfort during your cycle. It's the gentle hug in a can that says: you've got this, beautifully.",
+    traits: ["Intuitive", "Caring", "Feminine", "Empowered", "In Tune"]
+  },
+  roar: {
+    name: "Roar & Restore",
+    thai: "กําลังเสือโคร่ง",
+    tag: "Support blood and body balance",
+    theme: "roar",
+    img: "Sip3.png",
+    desc: "Calm on the surface, mighty underneath. You value balance, breath, and the quiet strength of feeling well from the inside out. Roar & Restore supports healthy blood flow and total body balance with warm, herbal roots that help you feel centered, grounded, and ready to roar when life calls for it.",
+    traits: ["Balanced", "Mindful", "Steady", "Wise", "Powerful"]
+  }
+};
+
+let state = { step: -1, answers: [] };
+const app = document.getElementById('app');
+
+function render() {
+  if (state.step === -1) renderIntro();
+  else if (state.step >= questions.length) renderResult();
+  else renderQuestion();
+}
+
+function renderIntro() {
+  app.innerHTML = `
+    <div class="logo"><h1>Sip Sip</h1></div>
+    <div class="tagline">Thai Roots, Global Vibe</div>
+    <div class="intro-cans">
+      <img src="Sip1.png" alt="Stomp & Sip">
+      <img src="Sip2.png" alt="Sassy Sip">
+      <img src="Sip3.png" alt="Roar & Restore">
+    </div>
+    <p class="intro-text">
+      Three sparkling herbal drinks. Three powers.<br>
+      Take this 10 question vibe check to find your Sip.
+    </p>
+    <button class="start-btn" onclick="start()">Find My Sip</button>
+  `;
+}
+function start() { state.step = 0; state.answers = []; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function renderQuestion() {
+  const q = questions[state.step];
+  const progress = ((state.step) / questions.length) * 100;
+  const selected = state.answers[state.step];
+  app.innerHTML = `
+    <div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div>
+    <div class="question-num">Question ${state.step + 1} of ${questions.length}</div>
+    <h2 class="question">${q.q}</h2>
+    <div class="options">
+      ${q.options.map((o, i) => `<button class="option ${selected === i ? 'selected' : ''}" onclick="selectOption(${i})">${o.text}</button>`).join('')}
+    </div>
+    <div class="nav">
+      <button class="back-btn" onclick="back()" ${state.step === 0 ? 'disabled' : ''}>&larr; Back</button>
+      <button class="next-btn" onclick="next()" ${selected === undefined ? 'disabled' : ''}>${state.step === questions.length - 1 ? 'Reveal My Sip' : 'Next'}</button>
+    </div>
+  `;
+}
+function selectOption(i) { state.answers[state.step] = i; render(); }
+function next() { if (state.answers[state.step] === undefined) return; state.step++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function back() { if (state.step > 0) { state.step--; render(); window.scrollTo({top:0,behavior:'smooth'}); } }
+
+function calculateResult() {
+  const tally = { stomp: 0, sassy: 0, roar: 0 };
+  state.answers.forEach((idx, qi) => {
+    const drink = questions[qi].options[idx].drink;
+    if (drink === 'any') { tally.stomp += 0.33; tally.sassy += 0.33; tally.roar += 0.33; }
+    else { tally[drink]++; }
+  });
+  let max = -1, winner = 'stomp';
+  for (let key in tally) { if (tally[key] > max) { max = tally[key]; winner = key; } }
+  return winner;
+}
+
+function renderResult() {
+  const winner = calculateResult();
+  const d = drinks[winner];
+  app.innerHTML = `
+    <div class="result theme-${d.theme}">
+      <div class="result-label">Your Sip Is</div>
+      <div class="result-name">${d.name}</div>
+      <div class="result-thai">${d.thai}</div>
+      <div class="can-photo-wrap"><img src="${d.img}" alt="${d.name}"></div>
+      <div class="result-tag">${d.tag}</div>
+      <p class="result-desc">${d.desc}</p>
+      <div class="traits">${d.traits.map(t => `<span class="trait">${t}</span>`).join('')}</div>
+      <button class="restart-btn" onclick="start()">Take Quiz Again</button>
+      <div class="share-row"><button onclick="shareResult('${d.name}')">Share My Sip</button></div>
+    </div>
+  `;
+}
+
+function shareResult(name) {
+  const text = `I just took the Sip Sip personality quiz and my sip is ${name}! What's yours?`;
+  if (navigator.share) { navigator.share({ title: 'My Sip Sip Result', text }).catch(()=>{}); }
+  else { navigator.clipboard.writeText(text).then(() => { alert('Result copied to clipboard'); }); }
+}
+
+render();
+</script>
+</body>
+</html>
